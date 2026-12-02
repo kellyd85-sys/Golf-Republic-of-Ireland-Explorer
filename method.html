@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Methodology – Golf Ireland Explorer</title>
+<meta name="description" content="How every golf course in the Republic of Ireland was profiled and how the Golf Ireland Explorer course finder ranks courses.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .byline{font-size:13px;color:var(--muted);padding-left:20px;margin-left:4px;border-left:1px solid var(--line);white-space:nowrap}
+  @media (max-width:700px){.byline{display:none}}
+  .method{max-width:820px;padding-top:28px;padding-bottom:40px;line-height:1.6}
+  .method h1{margin-bottom:8px}
+  .method h2{margin-top:36px}
+  .method h3{margin-top:22px}
+  .method table{border-collapse:collapse;width:100%;margin:12px 0 18px;font-size:14px}
+  .method th,.method td{border:1px solid var(--line,#d9e1db);padding:6px 9px;text-align:left;vertical-align:top}
+  .method th{background:rgba(0,0,0,.03)}
+  .method figure{margin:18px 0 8px}
+  .method figure img{max-width:100%;height:auto;border:1px solid var(--line,#d9e1db);border-radius:8px;background:#fff}
+  .method figcaption{font-size:13px;color:var(--muted,#5b6b62);margin-top:4px}
+  .method code{font-size:13px;background:rgba(0,0,0,.05);padding:1px 4px;border-radius:4px}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <a class="brand" href="index.html">Golf Ireland Explorer</a>
+  <nav><a href="finder/index.html">Course finder</a><a href="explore/index.html">Explore map</a><a href="method.html">Methodology</a></nav>
+  <span class="byline">Created by Damien Kelly</span>
+</div></header>
+
+<main class="wrap method">
+  <h1>Methodology</h1>
+
+  <p>This page explains how every golf course in the Republic of Ireland was profiled and how the course finder works. All analysis was carried out in QGIS using open data from OpenStreetMap, the CSO, Tailte Éireann, the EPA and the NPWS. The work was done in five stages, each summarised below with a flowchart.</p>
+
+  <p>To keep track of each step, every new version of the golf course layer was saved with a sequential suffix (P01, P02 and so on), so each output could be traced back to the process that created it.</p>
+
+  <!-- ============================ STAGE 1 ============================ -->
+  <h2>Stage 1: Data acquisition</h2>
+
+  <p>Golf course boundaries were extracted from OpenStreetMap using the QuickOSM plugin, with the key <code>leisure</code> and the value <code>golf_course</code>. The layer was clipped to the Republic of Ireland boundary, removing courses in Northern Ireland and Great Britain. Because the data also included mini-golf and pitch-and-putt facilities, the area of each feature was calculated in hectares and only courses of 15 hectares or more were kept. This left 316 golf courses.</p>
+
+  <figure>
+    <img src="images/stage1-flowchart.png" alt="Stage 1 flowchart">
+    <figcaption>Stage 1 workflow</figcaption>
+  </figure>
+
+  <!-- ============================ STAGE 2 ============================ -->
+  <h2>Stage 2: Physical and environmental profile</h2>
+
+  <p>Each course was first grouped by size: small (under 40 ha), medium (40–55 ha) and large (over 55 ha).</p>
+
+  <p>The CORINE Land Cover 2018 dataset was used to find what land each course sits on. The layer was reprojected to Irish Transverse Mercator (ITM), its geometries were repaired, and it was intersected with the courses, splitting each course into the land-cover classes that make it up. Most courses were dominated by "Sport and leisure facilities", which says little about the land itself, so the dominant land cover was taken as the largest remaining class.</p>
+
+  <p>Distance to the coast was measured from an OpenStreetMap coastline layer using Join Attributes by Nearest. Terrain was measured with Zonal Statistics, which extracted the mean, minimum and maximum elevation of each course from a 25 m digital elevation model, along with the mean slope.</p>
+
+  <p>Using these variables, each course was classified as links, heathland, upland or parkland. The rules below were applied in order, and each course took the first type whose conditions it met:</p>
+
+  <table>
+    <thead>
+      <tr><th>Course type</th><th>Rule</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Links</td><td>Dominant cover of beaches, dunes, sands, salt marsh or intertidal flats, within 2 km of the coast and with a mean elevation below 30 m; or within 1 km of the coast, with a mean elevation below 35 m and a mean slope below 3°, and not mainly forested.</td></tr>
+      <tr><td>Heathland</td><td>Dominant cover of moors and heathland, transitional woodland-shrub, natural grassland or peat bog.</td></tr>
+      <tr><td>Upland</td><td>Mean elevation of 150 m or more, or above 100 m with a mean slope of 6° or more.</td></tr>
+      <tr><td>Parkland</td><td>All remaining courses.</td></tr>
+    </tbody>
+  </table>
+
+  <p>Finally, Unique Courses' list of Ireland's top 100 golf courses was joined to the layer by course name, after removing the courses in Northern Ireland.</p>
+
+  <figure>
+    <img src="images/stage2-flowchart.png" alt="Stage 2 flowchart">
+    <figcaption>Stage 2 workflow</figcaption>
+  </figure>
+
+  <!-- ============================ STAGE 3 ============================ -->
+  <h2>Stage 3: Location and protected areas</h2>
+
+  <p>Each course was assigned to a county using Join Attributes by Location with Tailte Éireann's county boundaries. The nearest town of 1,500 or more people was found by joining the CSO's Urban Areas 2022 boundaries to Census 2022 population figures, then linking each course to its closest town with Join Attributes by Nearest.</p>
+
+  <p>Overlap with protected areas was measured using the NPWS boundaries for Special Areas of Conservation (SACs), designated under the EU Habitats Directive, and Special Protection Areas (SPAs), designated under the EU Birds Directive. The Overlap Analysis tool calculated the percentage of each course inside an SAC or SPA.</p>
+
+  <figure>
+    <img src="images/stage3-flowchart.png" alt="Stage 3 flowchart">
+    <figcaption>Stage 3 workflow</figcaption>
+  </figure>
+
+  <!-- ============================ STAGE 4 ============================ -->
+  <h2>Stage 4: Accessibility and scoring</h2>
+
+  <h3>Drive times and demand</h3>
+
+  <p>A road network for Ireland was downloaded from Geofabrik, clipped to the Republic of Ireland and filtered to roads that can be driven on. Each course was converted to a point, and the Service Area tool found the roads reachable within 15, 30 and 60 minutes. Because most roads have no recorded speed limit, a default speed of 40 km/h was used. Each service area was then turned into a catchment polygon.</p>
+
+  <p>The population within each catchment was estimated from Electoral Division census data, and the number of other courses in the same catchment was counted. Dividing population by number of courses gives a demand index: the higher the value, the busier a course is likely to be. Only the 30-minute catchment was used in the scoring, as it gave the most complete results.</p>
+
+  <h3>Public transport</h3>
+
+  <p>A course was treated as reachable by public transport if a regular bus, Luas or rail service stops within a 500 m walk of its entrance. Entrances were found by converting each course boundary to a line and finding where it crosses the road network. Each crossing was ranked by how likely it was to be the real entrance (roads with "golf" or "club" in their name ranked highest), and the best one was kept.</p>
+
+  <p>To account for how often services run, a Python script read the National Transport Authority's GTFS timetable and counted the departures at every stop on Saturday 14 November 2026. Only stops with seven or more departures a day were kept. Each course was then rated:</p>
+
+  <ul>
+    <li><strong>Excellent:</strong> a rail or Luas stop within 500 m of the entrance</li>
+    <li><strong>Good:</strong> bus stops with 40 or more daily departures</li>
+    <li><strong>Limited:</strong> bus stops with 7 to 39 daily departures</li>
+    <li><strong>None:</strong> no regular service within 500 m</li>
+  </ul>
+
+  <h3>Scores</h3>
+
+  <p>Three scores between 0 and 1 were calculated for every course:</p>
+
+  <ul>
+    <li><strong>Quietness:</strong> the 30-minute demand index, inverted so that less busy courses score higher.</li>
+    <li><strong>Public transport:</strong> the rating above, converted to 1 (Excellent), 0.67 (Good), 0.33 (Limited) or 0 (None).</li>
+    <li><strong>Environment:</strong> a land-cover score rating natural habitats highest and artificial surfaces lowest, combined with the share of the course inside an SAC or SPA.</li>
+  </ul>
+
+  <figure>
+    <img src="images/stage4-flowchart.png" alt="Stage 4 flowchart">
+    <figcaption>Stage 4 workflow</figcaption>
+  </figure>
+
+  <!-- ============================ STAGE 5 ============================ -->
+  <h2>Stage 5: Building the website</h2>
+
+  <h3>Starting locations</h3>
+
+  <p>Starting locations come from Tailte Éireann's Centres of Population layer, filtered to places within towns of 1,500 or more people. Using these rather than one point per town means suburbs such as Howth have their own starting point instead of sharing Dublin city centre's. This gives 338 starting locations.</p>
+
+  <h3>Travel times</h3>
+
+  <p>Travel times from every starting location to every course entrance were calculated with the QNEAT3 plugin's OD Matrix tool on the drivable road network. Island courses such as Achill cannot be reached by road, so they do not appear in drive-time searches.</p>
+
+  <h3>How the course finder ranks courses</h3>
+
+  <p>A Python script combined the course data, travel times and starting locations into a single data file for the website. The site itself is built with HTML (page structure), CSS (colours, fonts and layout) and JavaScript (the questions, filtering, scoring and map).</p>
+
+  <p>The finder asks how you will travel, where you are starting from, your maximum travel time, the course type and size you want, whether you only want Top 100 courses, and how important quietness and natural surroundings are to you. Courses that don't meet your answers are removed. Each remaining course is then given a score out of 100:</p>
+
+  <ul>
+    <li><strong>Travel time</strong> is scored as 1 − (travel time ÷ maximum time), so nearer courses score higher.</li>
+    <li><strong>Quietness</strong> and <strong>environment</strong> count twice for "Very important", once for "Somewhat" and not at all for "Not bothered".</li>
+    <li>For public transport users, the <strong>service level</strong> is also included, and journey time is estimated as drive time × 1.5 plus 10, 20 or 40 minutes of waiting depending on the service.</li>
+  </ul>
+
+  <p>Courses are ranked by score, with shorter travel time breaking ties, and your top three are shown with a map, a comparison table and a breakdown of each score.</p>
+
+  <h3>Explore map and publishing</h3>
+
+  <p>The explore map was styled in QGIS, given readable field names for the pop-ups, and exported as an OpenLayers web map with the qgis2web plugin. The whole site is hosted free of charge on GitHub Pages.</p>
+
+  <figure>
+    <img src="images/stage5-flowchart.png" alt="Stage 5 flowchart">
+    <figcaption>Stage 5 workflow</figcaption>
+  </figure>
+
+  <!-- ============================ LIMITATIONS ============================ -->
+  <h2>Things to bear in mind</h2>
+
+  <ul>
+    <li>Drive times assume 40 km/h on every road, so journeys using motorways and national roads may be quicker than shown.</li>
+    <li>Public transport journey times are estimates, not timetabled journeys, and are based on a single Saturday's timetable.</li>
+    <li>Course boundaries come from OpenStreetMap, which is mapped by volunteers, so some details may be missing or out of date.</li>
+    <li>If you live outside a town of 1,500 or more people, choose the nearest town as your starting point.</li>
+  </ul>
+
+  <!-- ============================ DATA ============================ -->
+  <h2 id="credits">Data sources</h2>
+
+  <table>
+    <thead>
+      <tr><th>Dataset</th><th>Source</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Golf course boundaries, coastline</td><td><a href="https://www.openstreetmap.org">OpenStreetMap</a> via the <a href="https://plugins.qgis.org/plugins/QuickOSM/">QuickOSM plugin</a></td></tr>
+      <tr><td>County boundaries</td><td><a href="https://data.gov.ie/dataset/counties-national-statutory-boundaries-2019-generalised-20m">Tailte Éireann (data.gov.ie)</a></td></tr>
+      <tr><td>CORINE Land Cover 2018</td><td><a href="https://gis.epa.ie/GetData/Download">EPA Geoportal</a></td></tr>
+      <tr><td>Digital elevation model (25 m)</td><td>Module datasets</td></tr>
+      <tr><td>Ireland's top 100 golf courses</td><td><a href="https://www.uniquecourses.golf/top-rated/default/67">Unique Courses</a></td></tr>
+      <tr><td>Census 2022 towns and Electoral Divisions</td><td><a href="https://www.cso.ie/en/census/census2022/census2022smallareapopulationstatistics/">CSO</a></td></tr>
+      <tr><td>Road network</td><td><a href="https://download.geofabrik.de/europe/ireland-and-northern-ireland.html">Geofabrik</a></td></tr>
+      <tr><td>Public transport timetable (GTFS)</td><td><a href="https://www.transportforireland.ie/transitData/PT_Data.html">Transport for Ireland</a></td></tr>
+      <tr><td>SAC and SPA boundaries</td><td><a href="https://www.npws.ie/maps-and-data/designated-site-data/download-boundary-data">NPWS</a></td></tr>
+      <tr><td>Centres of Population</td><td><a href="https://data-osi.opendata.arcgis.com/datasets/osi::centres-of-population-national-placenames-gazetteer">Tailte Éireann</a></td></tr>
+    </tbody>
+  </table>
+</main>
+
+<footer class="site"><div class="wrap">
+  Golf Ireland Explorer · Damien Kelly · Data: OpenStreetMap contributors, CSO, NPWS, EPA (CORINE). See the <a href="method.html#credits">methodology</a> for full credits.
+</div></footer>
+</body>
+</html>

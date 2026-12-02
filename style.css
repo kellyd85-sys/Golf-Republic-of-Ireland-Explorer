@@ -1,6 +1,6 @@
 /* Shared styles for the home and methodology pages (the finder has its own built-in styles) */
 :root{
-  --ink:#14251c; --muted:#5b6b62; --line:#d9e1db; --bg:#f5f3ec; --panel:#fff;
+  --ink:#14251c; --muted:#5b6b62; --line:#d9e1db; --bg:#dfeadb; --panel:#fff;
   --green:#1f5d3c; --green-2:#2f7d52; --gold:#c9932e; --sea:#dce9ee;
 }
 *{box-sizing:border-box}
